@@ -15,7 +15,6 @@ from apb_export.export_rules.schema import (
     JoinNonempty,
     LayerMinimum,
     Lowercase,
-    ProformaCharge,
     SequenceLength,
     ShortName,
     SingleAccession,
@@ -23,7 +22,6 @@ from apb_export.export_rules.schema import (
 
 type Computed = (
     JoinNonempty
-    | ProformaCharge
     | SequenceLength
     | Accessions
     | SingleAccession
@@ -117,8 +115,6 @@ def compute(
     match entry:
         case JoinNonempty():
             return _join_nonempty(inputs, entry.separator)
-        case ProformaCharge():
-            return inputs[0].cast(pl.Utf8).str.split("/").list.last().cast(pl.Int64)
         case SequenceLength():
             return inputs[0].cast(pl.Utf8).str.len_chars().cast(pl.Int64)
         case Accessions():

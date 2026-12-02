@@ -50,8 +50,7 @@
               {"name": "PeptideSequence", "source": {"catalog": "apb_alpha", "var": "peptidoform"}},
               {
                 "name": "PrecursorCharge",
-                "how": "proforma_charge",
-                "source": {"catalog": "apb_alpha", "var": "peptidoform_ion"},
+                "source": {"catalog": "identity_alpha", "var": "charge"},
                 "type": "integer"
               },
               {"name": "FragmentIon", "how": "constant", "value": null},

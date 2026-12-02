@@ -83,7 +83,7 @@ def _var(psm: object) -> pd.DataFrame:
 
 
 def test_an_all_zero_global_q_value_leaves_the_run_q_value_to_stand_in(tmp_path: Path) -> None:
-    """apb2 creates no column whose every value is the same; the next candidate answers."""
+    """An all-zero global q-value is no answer (`accept: nonzero`); the next candidate answers."""
     diann = write_diann(tmp_path, global_q=0.0)
     parsed = _parsed(diann)
     psm = _modality(Exporter("msmu").export(parsed), tmp_path / "psm.h5mu")

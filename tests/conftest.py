@@ -58,13 +58,21 @@ class DiannInput:
     cells: int
 
 
+def charge(modified: str) -> int:
+    """Each precursor's charge: 2, and 3 for LASTPEPK and FIFTHK, so no charge column is constant."""
+    return 3 if modified in {"LASTPEPK", "FIFTHK"} else 2
+
+
 def observed(run: int, precursor: int) -> bool:
     """Whether a precursor is reported in a run; one in five cells is absent."""
     return (run + precursor) % 5 != 4
 
 
-def write_diann(folder: Path, /, *, library_q: float = 0.0, global_q: float = 0.002) -> DiannInput:
-    """Write a DIA-NN 1.8.1 report and log; ``library_q`` > 0 mimics match-between-runs."""
+def write_diann(
+    folder: Path, /, *, library_q: float = 0.0, global_q: float = 0.002, one_charge: bool = False
+) -> DiannInput:
+    """Write a DIA-NN 1.8.1 report and log; ``library_q`` > 0 mimics match-between-runs;
+    ``one_charge`` gives every precursor charge 2, so APB2 leaves the charge column out."""
     rows = ["\t".join(COLUMNS)]
     cells = 0
     for run_index, run in enumerate(RUNS):
@@ -78,8 +86,8 @@ def write_diann(folder: Path, /, *, library_q: float = 0.0, global_q: float = 0.
                 run,
                 modified,
                 stripped,
-                2,
-                f"{modified}2",
+                2 if one_charge else charge(modified),
+                f"{modified}{2 if one_charge else charge(modified)}",
                 group,
                 group,
                 group,
@@ -218,7 +226,14 @@ def write_maxquant(folder: Path, /, *, peptides: bool = True, lfq: bool = False)
                 intensity = 1000.0 * (experiment + 1) * (index + 1)
                 evidence.append(
                     [
-                        *(f"raw_{name}", name, sequence, f"_{sequence}_", "Unmodified", 2),
+                        *(
+                            f"raw_{name}",
+                            name,
+                            sequence,
+                            f"_{sequence}_",
+                            "Unmodified",
+                            charge(sequence),
+                        ),
                         *(1000.5, proteins, razor, intensity, 1, 10.0, 50.0, 0.01 * (index + 1)),
                         len(evidence),
                         GROUP_OF[index],

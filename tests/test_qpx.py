@@ -170,6 +170,9 @@ def test_rt_uses_catalogue_units_without_vendor_names_in_the_serializer(
     level.layers["precursor_rt_observed"] = replace(
         level.layers.pop("RT"), layer_name="precursor_rt_observed"
     )
+    # AlphaDIA 2 names its charge column precursor_charge.
+    renamed = level.var.frame.rename({"Precursor_Charge": "precursor_charge"})
+    level = replace(level, var=replace(level.var, frame=renamed))
     exporter = Exporter("qpx")
     exported = exporter.export(replace(parsed, levels={"peptidoform_ion": level}))
     source = exported.levels["feature"].metadata["export"]

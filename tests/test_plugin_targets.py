@@ -55,7 +55,7 @@ IN_FASTA = {
     "YEASTPEPK/2": True,
     "CONTPEPK/2": True,
     "SHAREDK/2": True,
-    "LASTPEPK/2": False,
+    "LASTPEPK/3": False,
 }
 SDRF_COLUMNS = (
     "source name",
@@ -300,7 +300,7 @@ def test_links_skip_empty_groups_and_count_unknown_ones(diann: DiannInput) -> No
     ion.var.frame = ion.var.frame.with_columns(
         pl.when(precursor == "PEPTIDEK/2")
         .then(pl.lit(""))
-        .when(precursor == "LASTPEPK/2")
+        .when(precursor == "LASTPEPK/3")
         .then(pl.lit("P9"))
         .otherwise(pl.col(groups))
         .alias(groups)

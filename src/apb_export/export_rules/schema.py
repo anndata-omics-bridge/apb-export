@@ -195,12 +195,6 @@ class JoinNonempty(EntryBase):
     separator: str = Field(min_length=1)
 
 
-class ProformaCharge(SourcedBase):
-    """The charge of a ProForma ion, ``SEQ/2`` giving 2."""
-
-    how: Literal["proforma_charge"]
-
-
 class SequenceLength(SourcedBase):
     """The number of characters of a sequence."""
 
@@ -270,7 +264,6 @@ class LayerMinimum(EntryBase):
 type ComputedEntry = Annotated[
     Constant
     | JoinNonempty
-    | ProformaCharge
     | SequenceLength
     | Accessions
     | SingleAccession

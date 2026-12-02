@@ -38,8 +38,7 @@
               {
                 "name": "charge",
                 "type": "integer",
-                "how": "proforma_charge",
-                "source": {"catalog": "apb_alpha", "var": "peptidoform_ion"}
+                "source": {"catalog": "identity_alpha", "var": "charge"}
               },
               {
                 "name": "is_decoy",

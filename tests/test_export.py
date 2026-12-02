@@ -145,7 +145,7 @@ def test_contaminants_merge_the_vendor_marking_and_the_fasta_match(diann: DiannI
     ions = level.var.frame.get_column("ProForma_ion")
     level.var.frame = level.var.frame.with_columns(
         (ions == "SHAREDK/2").alias("apb_Contaminant"),
-        (ions == "LASTPEPK/2").alias("apb_Decoy"),
+        (ions == "LASTPEPK/3").alias("apb_Decoy"),
     )
     level.varm["fasta_validation"] = pl.DataFrame(
         {"fasta_matches_contaminant": (ions == "CONTPEPK/2").to_list()}
@@ -158,7 +158,7 @@ def test_contaminants_merge_the_vendor_marking_and_the_fasta_match(diann: DiannI
     assert var.loc["CONTPEPK/2", "contaminant"] == 1
     assert var.loc["SHAREDK/2", "contaminant"] == 1
     assert var.loc["PEPTIDEK/2", "contaminant"] == 0
-    assert var.loc["LASTPEPK/2", "decoy"] == 1
+    assert var.loc["LASTPEPK/3", "decoy"] == 1
     assert var.loc["PEPTIDEK/2", "decoy"] == 0
 
 

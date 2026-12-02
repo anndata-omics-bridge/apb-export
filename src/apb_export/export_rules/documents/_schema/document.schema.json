@@ -320,7 +320,6 @@
           "join_nonempty": "#/$defs/JoinNonempty",
           "layer_minimum": "#/$defs/LayerMinimum",
           "lowercase": "#/$defs/Lowercase",
-          "proforma_charge": "#/$defs/ProformaCharge",
           "sequence_length": "#/$defs/SequenceLength",
           "short_name": "#/$defs/ShortName",
           "single_accession": "#/$defs/SingleAccession"
@@ -333,9 +332,6 @@
         },
         {
           "$ref": "#/$defs/JoinNonempty"
-        },
-        {
-          "$ref": "#/$defs/ProformaCharge"
         },
         {
           "$ref": "#/$defs/SequenceLength"
@@ -762,75 +758,6 @@
         ".qpx"
       ],
       "type": "string"
-    },
-    "ProformaCharge": {
-      "additionalProperties": false,
-      "description": "The charge of a ProForma ion, ``SEQ/2`` giving 2.",
-      "properties": {
-        "name": {
-          "description": "The target field; apb2's rules name APB fields.",
-          "minLength": 1,
-          "title": "Name",
-          "type": "string"
-        },
-        "type": {
-          "$ref": "#/$defs/ColumnType",
-          "default": "string"
-        },
-        "width": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/FloatWidth"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Float width of a number entry; 64 when omitted."
-        },
-        "required": {
-          "default": true,
-          "description": "An absent source is an error; when false, the entry is skipped or filled.",
-          "title": "Required",
-          "type": "boolean"
-        },
-        "fill_value": {
-          "$ref": "#/$defs/Scalar",
-          "default": null,
-          "description": "Written when an optional source is absent; \"NaN\" for numbers."
-        },
-        "drop_missing": {
-          "default": false,
-          "description": "A var entry: features whose value is missing or empty are left out and counted, as prolfquapp and msmu need a protein for every feature.",
-          "title": "Drop Missing",
-          "type": "boolean"
-        },
-        "source": {
-          "$ref": "#/$defs/Reference",
-          "description": "The APB field; apb2's rules name a vendor column here."
-        },
-        "fallback": {
-          "description": "Tried in order when the result lacks the source; one that answers is logged.",
-          "items": {
-            "$ref": "#/$defs/Reference"
-          },
-          "title": "Fallback",
-          "type": "array"
-        },
-        "how": {
-          "const": "proforma_charge",
-          "title": "How",
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "source",
-        "how"
-      ],
-      "title": "ProformaCharge",
-      "type": "object"
     },
     "Reference": {
       "anyOf": [

@@ -512,6 +512,12 @@ def _msstats(diann: DiannInput, folder: Path) -> pl.DataFrame:
     return pl.read_csv(path, null_values="NA")
 
 
+def test_msstats_reads_a_charge_apb2_left_out_for_holding_one_value(tmp_path: Path) -> None:
+    """Every precursor at charge 2: APB2 records the value in uns, the catalog answers it."""
+    table = _msstats(write_diann(tmp_path, one_charge=True), tmp_path)
+    assert set(table.get_column("PrecursorCharge")) == {2}
+
+
 def test_msstats_gets_its_columns_one_row_per_precursor_and_run(
     diann: DiannInput, tmp_path: Path
 ) -> None:
@@ -522,7 +528,7 @@ def test_msstats_gets_its_columns_one_row_per_precursor_and_run(
     assert table.height == diann.cells
     for row in table.select("Run", "Condition", "BioReplicate").unique().iter_rows():
         assert design[row[0]] == (row[1], row[2])
-    assert set(table.get_column("PrecursorCharge")) == {2}
+    assert set(table.get_column("PrecursorCharge")) == {2, 3}
     assert table.get_column("FragmentIon").null_count() == table.height
     assert table.get_column("ProductCharge").null_count() == table.height
     assert set(table.get_column("IsotopeLabelType")) == {"L"}

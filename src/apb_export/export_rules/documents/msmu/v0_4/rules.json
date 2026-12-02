@@ -36,7 +36,11 @@
                   "accept": "nonzero"
                 },
                 "fallback": [
-                  {"catalog": "proteobench_entrapment_alpha", "var": "q_value"},
+                  {
+                    "catalog": "proteobench_entrapment_alpha",
+                    "var": "q_value",
+                    "accept": "nonzero"
+                  },
                   {"catalog": "confidence_alpha", "layers": "q_value"}
                 ],
                 "width": 32,
@@ -65,8 +69,7 @@
               {"name": "stripped_peptide", "source": {"catalog": "apb_alpha", "var": "peptide"}},
               {
                 "name": "charge",
-                "how": "proforma_charge",
-                "source": {"catalog": "apb_alpha", "var": "peptidoform_ion"},
+                "source": {"catalog": "identity_alpha", "var": "charge"},
                 "type": "integer"
               },
               {
