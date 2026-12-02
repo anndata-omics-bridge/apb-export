@@ -42,7 +42,7 @@ Rules for this package:
 - **A software name only chooses a level.** A level block's `software` picks the level a target reads for that vendor, as prolfqua reads MaxQuant's peptides.txt; its fields still come from roles and the catalogue.
 - **msmu: its names, our layout.** Column names, q-value precedence and protein canonicalisation follow `msmu.read_diann`; the layout is APB2's wide ion level, marked experimental (`uns["apb_export_status"]`), and msmu's developers are asked to read it. The consumer image's msmu check compares msmu's results with `read_diann`'s.
 - **No real vendor data** in tests, docs or examples; tests synthesise vendor files.
-- **The repository is public** since 8 October 2026; its docs site is built from `docs/` by the Pages workflow.
+- **The repository is public**; its docs site is built from `docs/` by the Pages workflow.
 
 ## Code conventions
 
