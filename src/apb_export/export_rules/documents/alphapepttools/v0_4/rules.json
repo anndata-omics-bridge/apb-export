@@ -29,7 +29,11 @@
                 "source": {"catalog": "apb_alpha", "var": "peptidoform_ion"}
               },
               {"name": "sequence", "source": {"catalog": "apb_alpha", "var": "peptide"}},
-              {"name": "proteins", "source": {"catalog": "apb_alpha", "var": "protein_assignment"}},
+              {
+                "name": "proteins",
+                "source": {"catalog": "apb_alpha", "var": "protein_assignment"},
+                "fallback": [{"catalog": "apb_alpha", "var": "fasta_accessions"}]
+              },
               {"name": "contaminant", "how": "contaminant", "type": "boolean"},
               {
                 "name": "in_fasta",
@@ -60,6 +64,7 @@
               {
                 "name": "proteins",
                 "source": {"catalog": "apb_alpha", "var": "protein_assignment"},
+                "fallback": [{"catalog": "apb_alpha", "var": "fasta_accessions"}],
                 "required": false
               },
               {"name": "contaminant", "how": "contaminant", "type": "boolean"},

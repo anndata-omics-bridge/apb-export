@@ -192,14 +192,14 @@ def test_proteopy_annotates_its_protein_groups_from_the_fasta(
     fasta.write_text(
         ">sp|P1|ONE_HUMAN One OS=Homo sapiens OX=9606 GN=ONE PE=1 SV=1\nMPEPTIDEKAACLLKR\n"
     )
-    plain, checked = tmp_path / "plain.h5ad", tmp_path / "checked.h5ad"
+    plain, checked = tmp_path / "plain.h5ads", tmp_path / "checked.h5ads"
     common = ("--params", str(diann.log))
 
     assert _run("proteopy", str(diann.report), str(plain), *common) == 0
     assert _run("proteopy", str(diann.report), str(checked), *common, "--fasta", str(fasta)) == 0
 
-    without = ad.read_h5ad(plain).var
-    annotated = ad.read_h5ad(checked).var
+    without = ad.read_h5ad(plain / "protein.h5ad").var
+    annotated = ad.read_h5ad(checked / "protein.h5ad").var
     assert isinstance(without, pd.DataFrame) and isinstance(annotated, pd.DataFrame)
     assert list(without.columns) == ["protein_id"]
     one = annotated[annotated["protein_id"] == "P1"].iloc[0]
@@ -209,18 +209,18 @@ def test_proteopy_annotates_its_protein_groups_from_the_fasta(
     assert (bool(absent["in_fasta"]), absent["gene_id"]) == (False, "")
 
 
-def test_proteopy_ion_annotates_its_ions_from_the_fasta(diann: DiannInput, tmp_path: Path) -> None:
+def test_proteopy_annotates_its_ions_from_the_fasta(diann: DiannInput, tmp_path: Path) -> None:
     """apb-fasta annotates the ion level by its Protein.Ids; no protein level is needed."""
     fasta = tmp_path / "proteins.fasta"
     fasta.write_text(
         ">sp|P1|ONE_HUMAN One OS=Homo sapiens OX=9606 GN=ONE PE=1 SV=1\nMPEPTIDEKAACLLKR\n"
     )
-    output = tmp_path / "ions.h5ad"
+    output = tmp_path / "proteopy.h5ads"
     common = ("--params", str(diann.log), "--fasta", str(fasta))
 
-    assert _run("proteopy_ion", str(diann.report), str(output), *common) == 0
+    assert _run("proteopy", str(diann.report), str(output), *common) == 0
 
-    var = ad.read_h5ad(output).var
+    var = ad.read_h5ad(output / "peptide.h5ad").var
     assert isinstance(var, pd.DataFrame)
     one = var[var["protein_id"] == "P1"].iloc[0]
     assert (bool(one["in_fasta"]), one["gene_id"]) == (True, "ONE")
@@ -250,9 +250,10 @@ def test_explorede_labels_features_by_the_fasta_gene_name(
 def test_proteopy_and_alphapepttools_write_their_files_and_sidecars(
     diann: DiannInput, tmp_path: Path
 ) -> None:
-    proteins, linked = tmp_path / "proteins.h5ad", tmp_path / "linked.h5mu"
+    proteopy, linked = tmp_path / "proteopy.h5ads", tmp_path / "linked.h5mu"
+    proteins = proteopy / "protein.h5ad"
 
-    assert _run("proteopy", str(diann.report), str(proteins), "--params", str(diann.log)) == 0
+    assert _run("proteopy", str(diann.report), str(proteopy), "--params", str(diann.log)) == 0
     assert _run("alphapepttools", str(diann.report), str(linked), "--params", str(diann.log)) == 0
     assert "protein_id" in ad.read_h5ad(proteins).var.columns
     assert set(md.read_h5mu(linked).mod) == {"precursors", "proteins"}
@@ -280,8 +281,8 @@ def test_every_target_writes_its_manifest(target: str, diann: DiannInput, tmp_pa
         assert manifest["format"] == "qpx"
         assert set(manifest["tables"]) == {"feature", "pg", "run", "sample"}
         return
-    if target == "explorede":
-        for level in ("protein", "precursor"):
+    if target in {"explorede", "proteopy"}:
+        for level in ("protein", "precursor" if target == "explorede" else "peptide"):
             sidecar = json.loads(sidecar_path(output / f"{level}.h5ad").read_text())
             assert sidecar["artifact"]["name"] == f"{level}.h5ad"
         return

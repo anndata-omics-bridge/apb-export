@@ -328,17 +328,19 @@ def perseus(
 @app.command
 def proteopy(
     data: Data,
-    output: Annotated[Path, Parameter(help="New .h5ad file for ProteoPy")],
+    output: Annotated[Path, Parameter(help="New .h5ads directory for ProteoPy")],
     /,
     *,
     params: Params = (),
     software: Software = None,
-    abundance: Abundance = None,
     annotation: SampleAnnotation = None,
     strict: Strict = False,
     fasta: Fasta = (),
 ) -> int:
-    """APB2's protein level for ProteoPy, with sample_id and protein_id."""
+    """APB2's protein and peptidoform_ion levels, those the result holds, for ProteoPy: one
+    ``.h5ad`` each in the directory, ``protein.h5ad`` with sample_id and protein_id and
+    ``peptide.h5ad`` with one ion per peptide_id; ions naming several proteins are left out, as
+    ProteoPy's DIA-NN reader does, and ProteoPy rolls the ions up itself."""
     return _write(
         "proteopy",
         _exported(
@@ -347,40 +349,7 @@ def proteopy(
             output,
             params=params,
             software=software,
-            abundance=abundance,
-            annotation=annotation,
-            strict=strict,
-            fasta=fasta,
-        ),
-        output,
-    )
-
-
-@app.command(name="proteopy_ion")  # a command is named as its target, which the web app runs
-def proteopy_ion(
-    data: Data,
-    output: Annotated[Path, Parameter(help="New .h5ad file for ProteoPy")],
-    /,
-    *,
-    params: Params = (),
-    software: Software = None,
-    abundance: Abundance = None,
-    annotation: SampleAnnotation = None,
-    strict: Strict = False,
-    fasta: Fasta = (),
-) -> int:
-    """APB2's peptidoform_ion level for ProteoPy, one ion per peptide_id, with sample_id and
-    protein_id; ions naming several proteins are left out, as ProteoPy's DIA-NN reader does, and
-    ProteoPy rolls the ions up itself."""
-    return _write(
-        "proteopy_ion",
-        _exported(
-            "proteopy_ion",
-            data,
-            output,
-            params=params,
-            software=software,
-            abundance=abundance,
+            abundance=None,
             annotation=annotation,
             strict=strict,
             fasta=fasta,

@@ -59,34 +59,36 @@
             {"name": "annotations", "how": "all_values"}
           ],
           "var": [
-            {
-              "name": "feature_id",
-              "how": "join_nonempty",
-              "inputs": [
-                {"catalog": "apb_alpha", "var": "protein_assignment"},
-                {"catalog": "apb_alpha", "var": "peptide"}
-              ],
-              "separator": "~"
-            },
+            {"name": "feature_id", "source": {"catalog": "apb_alpha", "var": "peptide"}},
             {
               "name": "protein_Id",
               "source": {"catalog": "apb_alpha", "var": "protein_assignment"},
+              "fallback": [{"catalog": "apb_alpha", "var": "fasta_accessions"}],
               "drop_missing": true
             },
             {
               "name": "IDcolumn",
               "source": {"catalog": "fasta_peptides_alpha", "var": "reported_leading_accession"},
-              "fallback": [{"catalog": "apb_alpha", "var": "protein_assignment"}]
+              "fallback": [
+                {"catalog": "apb_alpha", "var": "protein_assignment"},
+                {"catalog": "apb_alpha", "var": "fasta_accessions"}
+              ]
             },
             {
               "name": "fasta.id",
               "source": {"catalog": "fasta_peptides_alpha", "var": "reported_leading_id"},
-              "fallback": [{"catalog": "apb_alpha", "var": "protein_assignment"}]
+              "fallback": [
+                {"catalog": "apb_alpha", "var": "protein_assignment"},
+                {"catalog": "apb_alpha", "var": "fasta_accessions"}
+              ]
             },
             {
               "name": "description",
               "source": {"catalog": "fasta_peptides_alpha", "var": "reported_leading_description"},
-              "fallback": [{"catalog": "apb_alpha", "var": "protein_assignment"}]
+              "fallback": [
+                {"catalog": "apb_alpha", "var": "protein_assignment"},
+                {"catalog": "apb_alpha", "var": "fasta_accessions"}
+              ]
             },
             {
               "name": "gene_name",
@@ -112,7 +114,14 @@
               "required": false
             },
             {"name": "peptide_Id", "source": {"catalog": "apb_alpha", "var": "peptide"}},
-            {"name": "nr_children", "how": "constant", "value": 1, "type": "integer"}
+            {"name": "nr_children", "how": "constant", "value": 1, "type": "integer"},
+            {
+              "name": "decoy",
+              "source": {"catalog": "apb_alpha", "var": "decoy"},
+              "type": "boolean",
+              "required": false
+            },
+            {"name": "contaminant", "how": "contaminant", "type": "boolean", "required": false}
           ]
         },
         "uns": [
@@ -174,16 +183,7 @@
         "peptidoform_ion": {
           "columns": {
             "var": [
-              {
-                "name": "feature_id",
-                "how": "join_nonempty",
-                "inputs": [
-                  {"catalog": "apb_alpha", "var": "protein_assignment"},
-                  {"catalog": "apb_alpha", "var": "peptide"},
-                  {"catalog": "apb_alpha", "var": "peptidoform_ion"}
-                ],
-                "separator": "~"
-              },
+              {"name": "feature_id", "source": {"catalog": "apb_alpha", "var": "peptidoform_ion"}},
               {
                 "name": "precursor_Id",
                 "source": {"catalog": "apb_alpha", "var": "peptidoform_ion"}

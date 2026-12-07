@@ -88,6 +88,15 @@ def _written(
     return md.read_h5mu(path) if path.suffix == ".h5mu" else ad.read_h5ad(path)
 
 
+def _proteopy(parsed: ParsedLevels, folder: Path, level: str) -> ad.AnnData:
+    """One level's file of ProteoPy's ``.h5ads``, as ProteoPy reads it."""
+    path = folder / "proteopy.h5ads"
+    if not path.exists():
+        export = Exporter("proteopy")
+        export.write(export.export(parsed), path)
+    return ad.read_h5ad(path / f"{level}.h5ad")
+
+
 def _anndata(value: object) -> ad.AnnData:
     assert isinstance(value, ad.AnnData)
     return value
@@ -99,7 +108,7 @@ def _frame(value: object) -> pd.DataFrame:
 
 
 def test_proteopy_gets_proteins_by_sample(diann: DiannInput, tmp_path: Path) -> None:
-    adata = _anndata(_written("proteopy", _annotated(_parsed(diann)), tmp_path))
+    adata = _proteopy(_annotated(_parsed(diann)), tmp_path, "protein")
     obs, var = _frame(adata.obs), _frame(adata.var)
 
     assert list(obs["sample_id"]) == list(adata.obs_names) == list(RUNS)
@@ -117,7 +126,7 @@ def test_proteopy_is_written_by_apb2_and_reads_back(diann: DiannInput, tmp_path:
     assert isinstance(exported, ParsedLevels), "ProteoPy's export is a result APB2 writes"
     first, again = tmp_path / "first.h5ad", tmp_path / "again.h5ad"
 
-    write_parsed_levels(exported, first)
+    write_parsed_levels(replace(exported, levels={"protein": exported.levels["protein"]}), first)
     back = read_parsed_levels(first)
     write_parsed_levels(back, again)
 
@@ -131,9 +140,9 @@ def test_proteopy_is_written_by_apb2_and_reads_back(diann: DiannInput, tmp_path:
     assert "export" in back.metadata
 
 
-def test_proteopy_ion_gets_ions_naming_one_protein(diann: DiannInput, tmp_path: Path) -> None:
+def test_proteopy_gets_ions_naming_one_protein(diann: DiannInput, tmp_path: Path) -> None:
     """ProteoPy's peptide data keyed on the ion; an ion naming two proteins is left out."""
-    adata = _anndata(_written("proteopy_ion", _annotated(_parsed(diann)), tmp_path))
+    adata = _proteopy(_annotated(_parsed(diann)), tmp_path, "peptide")
     obs, var = _frame(adata.obs), _frame(adata.var)
 
     assert list(obs["sample_id"]) == list(adata.obs_names) == list(RUNS)
@@ -148,10 +157,11 @@ def test_proteopy_ion_gets_ions_naming_one_protein(diann: DiannInput, tmp_path: 
     assert not np.isinf(np.asarray(adata.X)).any()
 
 
-def test_proteopy_ion_counts_the_ions_it_leaves_out(diann: DiannInput) -> None:
-    exported = Exporter("proteopy_ion").export(_annotated(_parsed(diann)))
+def test_proteopy_counts_the_ions_it_leaves_out(diann: DiannInput) -> None:
+    """The ion level becomes the modality ProteoPy calls peptide."""
+    exported = Exporter("proteopy").export(_annotated(_parsed(diann)))
 
-    record = exported.levels["peptidoform_ion"].metadata["export"]
+    record = exported.levels["peptide"].metadata["export"]
     assert isinstance(record, dict) and isinstance(record["provenance"], dict)
     sources = record["provenance"]["sources"]
     assert isinstance(sources, dict)
@@ -183,9 +193,40 @@ def test_prolfquapp_finds_its_configuration_and_columns(diann: DiannInput, tmp_p
         "pep",
     ]
     assert "qValue" in adata.layers
-    first = var.iloc[0]
-    keys = ("protein_Id", "peptide_Id", "precursor_Id")
-    assert adata.var_names[0] == config["sep"].join(str(first[key]) for key in keys)
+    assert list(adata.var_names) == list(var["precursor_Id"]), "rows are APB's ions, as written"
+
+
+def test_prolfquapp_flags_decoys_and_contaminants_beside_the_accession_patterns(
+    diann: DiannInput, tmp_path: Path
+) -> None:
+    """The flags reach prolfquapp whatever prefix the engine uses; contaminants merge the vendor
+    marking and apb-fasta's FASTA match."""
+    parsed = _parsed(diann)
+    level = parsed.levels["peptidoform_ion"]
+    ions = level.var.frame.get_column("ProForma_ion")
+    level.var.frame = level.var.frame.with_columns(
+        (ions == "SHAREDK/2").alias("apb_Contaminant"),
+        (ions == "LASTPEPK/3").alias("apb_Decoy"),
+    )
+    level.varm["fasta_validation"] = pl.DataFrame(
+        {"fasta_matches_contaminant": (ions == "CONTPEPK/2").to_list()}
+    )
+    parsed = replace(
+        parsed,
+        metadata={**parsed.metadata, "fasta": {"provenance": {"peptide_verification": {}}}},
+    )
+
+    adata = _anndata(_written("prolfqua", parsed, tmp_path))
+    var = _frame(adata.var).set_index("precursor_Id")
+
+    assert pd.api.types.is_bool_dtype(var["decoy"])
+    assert pd.api.types.is_bool_dtype(var["contaminant"])
+    assert var["decoy"].to_dict() == {ion: ion == "LASTPEPK/3" for ion in var.index}
+    assert var["contaminant"].to_dict() == {
+        ion: ion in {"SHAREDK/2", "CONTPEPK/2"} for ion in var.index
+    }
+    annotation = adata.uns["prolfquapp"]["protein_annotation"]
+    assert annotation["pattern_decoys"] == "^REV_|^rev", "the pattern stays as the fallback"
 
 
 def test_prolfquapp_factors_come_from_each_result_alone(diann: DiannInput) -> None:
@@ -346,6 +387,8 @@ def test_prolfquapp_reads_maxquant_from_its_peptide_level(tmp_path: Path) -> Non
         "description",
         "peptide_Id",
         "nr_children",
+        "decoy",
+        "contaminant",
     ]
     assert list(config["hierarchy_keys"]) == ["protein_Id", "peptide_Id"]
     assert set(config["hierarchy"]) == set(config["hierarchy_keys"])
@@ -691,8 +734,7 @@ def test_the_api_names_each_targets_levels_and_file() -> None:
         "msstats": (("peptidoform_ion",), ".csv"),
         "perseus": (("protein",), ".txt"),
         "prolfqua": (("peptide", "peptidoform_ion", "protein"), ".h5ad"),
-        "proteopy": (("protein",), ".h5ad"),
-        "proteopy_ion": (("peptidoform_ion",), ".h5ad"),
+        "proteopy": (("protein", "peptidoform_ion"), ".h5ads"),
         "qfeatures": (("peptidoform_ion", "peptide", "protein"), ".h5mu"),
         "qpx": (("peptidoform_ion", "protein"), ".qpx"),
     }

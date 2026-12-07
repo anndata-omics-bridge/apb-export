@@ -12,7 +12,7 @@ import pytest
 from apb_export.engine import CompiledExport
 from apb_export.export_rules.layout import format_rule, packaged_rule_files
 from apb_export.export_rules.loader import effective_rules, packaged_documents, packaged_rules
-from apb_export.export_rules.schema import ExportRuleDocument, JoinNonempty
+from apb_export.export_rules.schema import ExportRuleDocument, SourcedEntry
 from apb_export.export_rules.schema_artifact import SCHEMA_DIRECTORY, json_schemas
 
 type Change = Callable[[dict[str, Any]], None]
@@ -47,7 +47,6 @@ def test_every_packaged_rule_validates_and_compiles() -> None:
         "perseus/v2/rules.json",
         "prolfqua/v2_11/rules.json",
         "proteopy/v0_1/rules.json",
-        "proteopy_ion/v0_1/rules.json",
         "qfeatures/v1_22/rules.json",
         "qpx/v1_1/rules.json",
     )
@@ -63,8 +62,7 @@ def test_every_packaged_rule_validates_and_compiles() -> None:
         "msstats": ".csv",
         "perseus": ".txt",
         "prolfqua": ".h5ad",
-        "proteopy": ".h5ad",
-        "proteopy_ion": ".h5ad",
+        "proteopy": ".h5ads",
         "qfeatures": ".h5mu",
         "qpx": ".qpx",
     }
@@ -81,14 +79,20 @@ def test_base_blocks_reach_every_level() -> None:
 
 
 def test_a_level_entry_replaces_the_bases_of_its_name() -> None:
-    """prolfqua's ion level replaces the base's feature_id where it stands and adds its own
-    precursor_Id; the peptide level keeps the base's."""
+    """prolfqua's ion level replaces the base's feature_id, APB's peptide, where it stands with
+    APB's ion and adds its own precursor_Id; the peptide level keeps the base's."""
     peptides, ions = packaged_rules("prolfqua")
     peptide_id, ion_id = peptides.rule.columns.var[0], ions.rule.columns.var[0]
 
-    assert isinstance(peptide_id, JoinNonempty) and isinstance(ion_id, JoinNonempty)
-    assert (peptide_id.name, len(peptide_id.inputs)) == ("feature_id", 2)
-    assert (ion_id.name, len(ion_id.inputs)) == ("feature_id", 3)
+    assert isinstance(peptide_id, SourcedEntry) and isinstance(ion_id, SourcedEntry)
+    assert (peptide_id.name, peptide_id.source.model_dump(exclude_defaults=True)) == (
+        "feature_id",
+        {"catalog": "apb_alpha", "var": "peptide"},
+    )
+    assert (ion_id.name, ion_id.source.model_dump(exclude_defaults=True)) == (
+        "feature_id",
+        {"catalog": "apb_alpha", "var": "peptidoform_ion"},
+    )
     assert [entry.name for entry in ions.rule.columns.var][-1] == "precursor_Id"
     assert "precursor_Id" not in [entry.name for entry in peptides.rule.columns.var]
 
