@@ -20,6 +20,7 @@ import polars as pl
 import pytest
 from apb2.api import ParsedLevel, ParseRuleCompiler, read_parsed_levels
 from apb_fasta.api import FastaAnnotator
+from scipy import sparse
 
 from apb_export.api import Exporter
 from apb_export.cli import add_plugin_commands, app
@@ -239,7 +240,9 @@ def test_ions_map_to_the_protein_group_they_name(
     """feature_mapping is directed, as mulink reads it: ion rows, protein group columns."""
     container = _export(diann, tmp_path)
     ion = _modality(container, "peptidoform_ion")
-    links = container.varp["feature_mapping"].tocoo()
+    mapping = container.varp["feature_mapping"]
+    assert isinstance(mapping, sparse.csr_matrix)
+    links = mapping.tocoo()
     names = list(container.var_names)
 
     assert list(container.mod) == ["protein", "peptidoform_ion"]
