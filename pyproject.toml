@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "apb-export"
-version = "0.2.3"
+version = "0.3.0"
 description = "APB2 results exported for nine downstream targets: msmu, MSstats, Perseus, prolfqua, ProteoPy, exploreDE, AlphaPeptTools, QFeatures and QPX"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -15,7 +15,7 @@ authors = [
 ]
 dependencies = [
     "apb2[excel]>=0.1.4,<0.2",
-    "apb-catalog>=0.1.6,<0.2",
+    "apb-catalog>=0.1.7,<0.2",
     "apb-fasta>=0.1.2,<0.2",
     "cyclopts>=4,<5",
     "loguru>=0.7,<1",
