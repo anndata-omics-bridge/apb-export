@@ -13,7 +13,7 @@ from perseuspy import pd
 if __name__ == "__main__":
     table = pd.read_perseus(str(Path(sys.argv[1]) / "perseus.txt"))
     names = table.columns.get_level_values("Column Name")
-    samples = [name for name in names if name.startswith(("Intensity ", "LFQ intensity ", "iBAQ "))]
+    samples = [name for name in names if name.startswith(("Intensity ", "iBAQ "))]
     assert samples, f"no sample columns in {list(names)}"
     assert all(table[name].dtypes.iloc[0].kind == "f" for name in samples), table.dtypes
     assert "condition" in table.columns.names, table.columns.names

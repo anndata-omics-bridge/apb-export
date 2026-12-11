@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.5",
+  "schema_version": "0.6",
   "file_version": "3",
   "target_name": "prolfquapp",
   "target_version_pattern": "^2\\.11\\.",

@@ -1,7 +1,7 @@
 """Plugin targets: discovery, the generated command, and the rule features only they use so far.
 
 ``tests/toy_target`` stands in for an installed plugin: a synthetic multi-level ``.h5mu`` rule
-with SDRF ``obs`` columns, catalogue qualifiers, its own ``uns`` and feature links.
+with SDRF ``obs`` columns, its own ``uns`` and feature links.
 """
 
 from __future__ import annotations

@@ -239,14 +239,6 @@
           "title": "Catalog",
           "type": "string"
         },
-        "qualifiers": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Further qualifiers of the request, besides those its key fixes, such as a retention time's unit.",
-          "title": "Qualifiers",
-          "type": "object"
-        },
         "from_level": {
           "anyOf": [
             {
@@ -294,14 +286,6 @@
           "title": "Catalog",
           "type": "string"
         },
-        "qualifiers": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Further qualifiers of the request, besides those its key fixes, such as a retention time's unit.",
-          "title": "Qualifiers",
-          "type": "object"
-        },
         "obs": {
           "description": "The set's key.",
           "minLength": 1,
@@ -324,14 +308,6 @@
           "minLength": 1,
           "title": "Catalog",
           "type": "string"
-        },
-        "qualifiers": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Further qualifiers of the request, besides those its key fixes, such as a retention time's unit.",
-          "title": "Qualifiers",
-          "type": "object"
         },
         "from_level": {
           "anyOf": [
@@ -712,7 +688,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "The written name per abundance key, or per qualifier=value pair, of the resolved layer, as Perseus names MaxLFQ values (aggregation=maxlfq) LFQ intensity; the first label the layer matches wins, and a layer matching none keeps name.",
+          "description": "The written name per abundance key of the resolved layer, as Perseus names iBAQ values (ibaq) iBAQ; a layer whose key has no name keeps name.",
           "title": "Name By Key",
           "type": "object"
         },

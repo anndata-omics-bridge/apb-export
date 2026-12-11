@@ -60,21 +60,13 @@ def _features(level: ParsedLevel) -> pl.DataFrame:
 
 
 def _retention_time(frame: pl.DataFrame, level: ParsedLevel) -> pl.DataFrame:
-    """Convert only the original units resolved by the chromatography catalogue."""
-    values: list[pl.Expr] = []
-    for name, seconds in (("rt_second", 1), ("rt_minute", 60)):
-        layer = level.layers.get(name)
-        if layer is None:
-            continue
-        frame = frame.join(
-            layer.cells.rename({"value": name}),
-            on=["var_pos", "obs_pos"],
-            how="left",
-            validate="1:1",
-        )
-        values.append(pl.col(name) * seconds)
-    rt = pl.coalesce(values) if values else pl.lit(None, dtype=pl.Float64)
-    return frame.with_columns(rt.alias("rt"))
+    """The catalogued retention time as the tool reports it; missing when the level has none."""
+    layer = level.layers.get("rt")
+    if layer is None:
+        return frame.with_columns(rt=pl.lit(None, dtype=pl.Float64))
+    return frame.join(
+        layer.cells.rename({"value": "rt"}), on=["var_pos", "obs_pos"], how="left", validate="1:1"
+    )
 
 
 def _proteins(level: ParsedLevel) -> pl.DataFrame:

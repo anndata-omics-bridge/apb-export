@@ -48,7 +48,7 @@ def test_quantities_membership_and_canonical_nested_types(
     assert features.schema["scan"] == pl.List(pl.Int32)
     assert features.schema["observed_mz"] == pl.Float32
     assert features.get_column("observed_mz").null_count() == features.height
-    assert features.get_column("rt").min() == 600.0, "catalogued DIA-NN minutes become seconds"
+    assert features.get_column("rt").min() == 10.0, "DIA-NN's RT as DIA-NN reports it"
     assert features.get_column("modifications").null_count() == features.height
     metadata = pq.read_schema(output / "apb.feature.parquet").metadata
     assert metadata is not None and metadata[b"qpx_version"] == b"1.1"
@@ -159,11 +159,11 @@ def test_maxquant_uses_apb_run_aliases_without_aggregating(tmp_path: Path) -> No
     assert proteins.height == 16
 
 
-def test_rt_uses_catalogue_units_without_vendor_names_in_the_serializer(
+def test_rt_is_read_by_meaning_without_vendor_names_in_the_serializer(
     parsed: ParsedLevels, tmp_path: Path
 ) -> None:
     level = parsed.levels["peptidoform_ion"]
-    # Same synthetic numeric RT values, held under a reviewed seconds-based rule.
+    # Same synthetic numeric RT values, held under another reviewed rule.
     level.uns["provenance"] = {
         "rule_json": packaged_rule_declarations()[("alphadia/v2/rules.json", "peptidoform_ion")][0]
     }
@@ -181,14 +181,13 @@ def test_rt_uses_catalogue_units_without_vendor_names_in_the_serializer(
     assert isinstance(provenance, dict)
     sources = provenance["sources"]
     assert isinstance(sources, dict)
-    assert sources["layers.rt_second"] == {
+    assert sources["layers.rt"] == {
         "location": "layers",
         "name": "precursor_rt_observed",
         "catalog": "chromatography_alpha",
         "key": "retention_time",
-        "unit": "second",
     }
-    output = tmp_path / "seconds.qpx"
+    output = tmp_path / "alphadia.qpx"
     exporter.write(exported, output)
     assert pl.read_parquet(output / "apb.feature.parquet").get_column("rt").min() == 10.0
 

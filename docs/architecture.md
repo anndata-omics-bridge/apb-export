@@ -17,7 +17,7 @@ Modules compose downward only:
 | `outputs` | Selects the serializer once: HDF5 through APB2, one APB2 `.h5ad` per level in a `.h5ads` directory, target-specific QPX Parquet, the `.csv` long table or the `.txt` Perseus table; each format says whether it holds one level |
 | `long_table` | One level as a CSV: a row per observation and feature some layer holds, obs columns, var columns and layers side by side, categories as their labels, missing as `NA` |
 | `perseus_table` | One level as a Perseus table: a row per feature, var columns, then `<layer> <sample>` columns typed main, flags as `+`, annotation columns as `#!{C:…}` rows |
-| `qpx` | QPX 1.1 nested types, sparse quantities, run/sample metadata and export manifest; RT conversion uses catalogued original units |
+| `qpx` | QPX 1.1 nested types, sparse quantities, run/sample metadata and export manifest; RT read through the catalogue as the tool reports it |
 | `export_rules` | Schema models, loader, and the packaged `documents/<target>/<version>/rules.json` |
 
 ## Rules

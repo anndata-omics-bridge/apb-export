@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.5",
+  "schema_version": "0.6",
   "file_version": "2",
   "target_name": "QPX",
   "target_version_pattern": "^1\\.1\\.",
@@ -59,21 +59,8 @@
             "layers": [
               {"name": "intensity", "source": {"measurements": "primary_layer"}, "required": true},
               {
-                "name": "rt_second",
-                "source": {
-                  "catalog": "chromatography_alpha",
-                  "layers": "retention_time",
-                  "qualifiers": {"unit": "second"}
-                },
-                "required": false
-              },
-              {
-                "name": "rt_minute",
-                "source": {
-                  "catalog": "chromatography_alpha",
-                  "layers": "retention_time",
-                  "qualifiers": {"unit": "minute"}
-                },
+                "name": "rt",
+                "source": {"catalog": "chromatography_alpha", "layers": "retention_time"},
                 "required": false
               }
             ]

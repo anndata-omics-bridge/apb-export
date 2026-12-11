@@ -22,7 +22,7 @@ COLUMNS = ["Run", "precursor", "proteins", "Intensity", "q_value"]
 def _document(var: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """A one-level ``.csv`` rule: the run key, two var columns, the primary layer and a q-value."""
     return {
-        "schema_version": "0.5",
+        "schema_version": "0.6",
         "file_version": "1",
         "target_name": "Table",
         "target_version_pattern": "^1\\.",

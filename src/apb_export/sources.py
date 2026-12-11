@@ -8,7 +8,7 @@ no vendor column name appears in a rule.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -82,13 +82,13 @@ def _has_values(layer: FinalLayerTable) -> bool:
 
 
 def _catalogued_layer(
-    catalog: DataCatalog, level: ParsedLevel, name: str, key: str, qualifiers: Mapping[str, str]
+    catalog: DataCatalog, level: ParsedLevel, name: str, key: str
 ) -> FinalLayerTable | None:
     """The apb2 layer a key names on level ``name``, read by its catalogued name so a categorical
     layer keeps its labels; ``None`` when the level has no such layer."""
     layers = catalog.levels[name].layers
     try:
-        found = layers.name(key, **qualifiers)
+        found = layers.name(key)
     except KeyError:
         return None
     return level.layers[found]
@@ -140,10 +140,9 @@ class LevelSources:
         """Whether the caller named the abundance layer, which then becomes the target's X."""
         return self._abundance is not None
 
-    def abundance_key(self, layer: str) -> tuple[str, dict[str, str]] | None:
-        """What the level's layer measures, as the ``abundance_alpha`` catalogue's key and the
-        entry's qualifiers, such as ``aggregation="maxlfq"``; ``None`` for a layer the catalogue
-        does not describe."""
+    def abundance_key(self, layer: str) -> str | None:
+        """What the level's layer measures, as the ``abundance_alpha`` catalogue's key, such as
+        ``ibaq``; ``None`` for a layer the catalogue does not describe."""
         fields = self._catalog("abundance_alpha").fields()
         rows = fields.filter(
             (pl.col("level") == self._name)
@@ -153,13 +152,7 @@ class LevelSources:
         )
         if not rows.height:
             return None
-        row = rows.row(0, named=True)
-        qualifiers = {
-            name.removeprefix("qualifier."): str(value)
-            for name, value in row.items()
-            if name.startswith("qualifier.") and value is not None
-        }
-        return str(row["key"]), qualifiers
+        return str(rows.item(0, "key"))
 
     def resolve(
         self, entry: str, source: Reference, fallback: Sequence[Reference] = ()
@@ -169,8 +162,8 @@ class LevelSources:
         the result cannot open, because its app or ``apb2 annotate`` has not run, carries none.
 
         A catalogue candidate the catalogue reviewed but cannot answer with one field, because
-        several match or the entries leave a requested qualifier unknown, passes to the next
-        fallback; the answer used records it under ``passed``.
+        several match or the app answering it has not run, passes to the next fallback; the
+        answer used records it under ``passed``.
 
         Raises:
             ValueError: A reference cannot be answered, such as a composite axis key or an
@@ -299,20 +292,19 @@ class LevelSources:
         if not isinstance(reference, CatalogueObs) and reference.from_level is not None:
             return self._through_protein_group(reference, reference.from_level)
         catalog = self._catalog(reference.catalog)
-        qualifiers = reference.qualifiers
-        found: Provenance = {"catalog": reference.catalog, "key": reference.key, **qualifiers}
+        found: Provenance = {"catalog": reference.catalog, "key": reference.key}
         level = catalog.levels[self._name]
         if isinstance(reference, CatalogueObs):
-            values = level.obs.get(reference.key, **qualifiers)
+            values = level.obs.get(reference.key)
             if values is None:
                 return None
             return ObsValues(values, {"location": "obs", "name": values.name, **found})
         if isinstance(reference, CatalogueVar):
-            column = level.var.get(reference.key, **qualifiers)
+            column = level.var.get(reference.key)
             if column is None or (reference.accept == "nonzero" and not _column_has_values(column)):
                 return None
             return VarValues(column, {"location": "var", "name": column.name, **found})
-        layer = _catalogued_layer(catalog, self._level, self._name, reference.key, qualifiers)
+        layer = _catalogued_layer(catalog, self._level, self._name, reference.key)
         if layer is None or (reference.accept == "nonzero" and not _has_values(layer)):
             return None
         provenance = {"location": "layers", "name": layer.layer_name, **found}
@@ -340,7 +332,7 @@ class LevelSources:
             runs = np.zeros(self._level.obs.frame.height, dtype=np.int64)
             name = column.name
         else:
-            layer = _catalogued_layer(catalog, coarse, level, reference.key, {})
+            layer = _catalogued_layer(catalog, coarse, level, reference.key)
             if layer is None or (reference.accept == "nonzero" and not _has_values(layer)):
                 return None
             table = layer.decoded_values().select(pl.all().cast(pl.Float64)).to_numpy()

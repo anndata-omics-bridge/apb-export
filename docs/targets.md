@@ -20,7 +20,7 @@ Rules follow APB2's rule schema read in reverse:
 - `how: "layer_minimum"` with `layer`: an exported layer's lowest value per feature across runs
 - `how: "short_name"`: per row, the first input holding a value, cut to its first group member and, for `db|ACC|NAME`, to `NAME`; inputs the result lacks, such as FASTA columns without `--fasta`, are passed over; `append` follows after `_`
 - `rename` on an `all_values` entry: annotation columns whose name matches a `pattern` are written as text, categories sorted, under `re.sub(pattern, replacement, name)`, the first matching rename winning; `identifier` lower-cases that name and turns every character outside `a-z0-9_` into `_`
-- `name_by_key` on a layer: the layer's name per `abundance_alpha` key of the layer it resolved to, or per `qualifier=value` pair of its entry, such as `{"aggregation=maxlfq": "LFQ intensity", "ibaq": "iBAQ"}`; the first label the layer matches wins, and a layer matching none keeps `name`
+- `name_by_key` on a layer: the layer's name per `abundance_alpha` key of the layer it resolved to, such as `{"ibaq": "iBAQ"}`; a layer whose key has no name keeps `name`
 
 The published [JSON Schemas](https://github.com/anndata-omics-bridge/apb-export/tree/main/src/apb_export/export_rules/documents/_schema) describe the documents. `make format` lays the rules out: an object on one line where it fits in 100 columns, else one item per line.
 
@@ -54,7 +54,7 @@ multiqc --qpx-plugin result.qpx -o report
 - Existing primary precursor quantities become `apb.feature.parquet`; existing primary protein quantities become `apb.pg.parquet`. Either level suffices; no quantities are aggregated or inferred
 - Feature quantities use nested `intensities`; protein quantities use flat `label`, `intensity`, and `grouped_runs`, as pMultiQC 0.0.48 reads. Identifiers are opaque integers per table; complete protein-group membership is retained even when distinct groups share a leading protein
 - Missing measurements produce no quantity row; measured zeroes remain zero. Float32 intensities follow QPX 1.1; infinite or overflowing values are refused
-- `rt` is read only through APB Catalog's `chromatography` set, key `retention_time`, with original units `minute` or `second`. Minutes become seconds; missing RT remains null. An unknown unit is an unresolved catalogue answer, so the exporter never assumes one
+- `rt` is read only through APB Catalog's `chromatography` set, key `retention_time`, and written as the tool reports it, without unit conversion; missing RT remains null
 - Unknown spectral values remain typed nulls; unknown scan references and peptide-count lists are empty lists. No spectral measurements or peptide counts are fabricated
 - `apb.run.parquet` and `apb.sample.parquet` provide technical identities keyed by run, with optional supplied observation annotations. QPX requires organism and tissue strings, so missing values use the explicit marker `not available`; no organism or grouping column is required from the user
 - `export.json` records versions, source mappings and table sizes. HDF5 targets continue to use APB2's sidecar; the QPX directory has its own manifest
@@ -105,7 +105,7 @@ Perseus: Generic matrix upload, or read with `perseuspy.pd.read_perseus("perseus
 - One row per protein group; names as MaxQuant's `proteinGroups.txt`, so Perseus' usual steps run without renaming
 - `Protein IDs`: the protein group; `Gene names`: with `--fasta`; `Q-value`: the group's experiment-wide, else library, q-value, where reported
 - `Reverse`, `Potential contaminant`: `+` or empty, from APB2's decoy and contaminant flags, contaminants also from the FASTA check
-- `<prefix> <sample>`: APB2's primary layer, or `--abundance`'s; prefix by its `abundance` key: `LFQ intensity` for MaxLFQ, `iBAQ` for iBAQ, else `Intensity`; zeros and missing values written as `NaN`
+- `<prefix> <sample>`: APB2's primary layer, or `--abundance`'s; prefix by its `abundance` key: `iBAQ` for iBAQ, else `Intensity`; zeros and missing values written as `NaN`
 - `#!{Type}`: sample columns `E` (main), numbers `N`, flags `C`, text `T`
 - `#!{C:<column>}`: one categorical row per annotation column, values under the sample columns
 - No sidecar

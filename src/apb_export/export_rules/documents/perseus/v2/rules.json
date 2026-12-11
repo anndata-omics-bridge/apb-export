@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.5",
+  "schema_version": "0.6",
   "file_version": "2",
   "target_name": "Perseus",
   "target_version_pattern": "^2\\.",
@@ -16,7 +16,7 @@
                 "name": "Intensity",
                 "source": {"measurements": "primary_layer"},
                 "missing_values": [0],
-                "name_by_key": {"aggregation=maxlfq": "LFQ intensity", "ibaq": "iBAQ"}
+                "name_by_key": {"ibaq": "iBAQ"}
               }
             ]
           },

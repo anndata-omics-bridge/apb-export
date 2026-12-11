@@ -159,14 +159,6 @@
           "title": "Catalog",
           "type": "string"
         },
-        "qualifiers": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Further qualifiers of the request, besides those its key fixes, such as a retention time's unit.",
-          "title": "Qualifiers",
-          "type": "object"
-        },
         "from_level": {
           "anyOf": [
             {
@@ -214,14 +206,6 @@
           "title": "Catalog",
           "type": "string"
         },
-        "qualifiers": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Further qualifiers of the request, besides those its key fixes, such as a retention time's unit.",
-          "title": "Qualifiers",
-          "type": "object"
-        },
         "obs": {
           "description": "The set's key.",
           "minLength": 1,
@@ -244,14 +228,6 @@
           "minLength": 1,
           "title": "Catalog",
           "type": "string"
-        },
-        "qualifiers": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Further qualifiers of the request, besides those its key fixes, such as a retention time's unit.",
-          "title": "Qualifiers",
-          "type": "object"
         },
         "from_level": {
           "anyOf": [
@@ -820,7 +796,7 @@
       ]
     },
     "SchemaVersion": {
-      "const": "0.5",
+      "const": "0.6",
       "type": "string"
     },
     "SequenceLength": {

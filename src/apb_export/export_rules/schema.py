@@ -11,7 +11,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
 
-type SchemaVersion = Literal["0.5"]
+type SchemaVersion = Literal["0.6"]
 type ColumnType = Literal["string", "integer", "number", "boolean"]
 type FloatWidth = Literal[32, 64]
 type Scalar = str | int | float | bool | None
@@ -50,11 +50,6 @@ class CatalogueReference(ModelBase):
     nothing."""
 
     catalog: str = Field(min_length=1)
-    qualifiers: dict[str, str] = Field(
-        default_factory=dict,
-        description="Further qualifiers of the request, besides those its key fixes, such as "
-        "a retention time's unit.",
-    )
 
 
 class CatalogueField(CatalogueReference):
@@ -327,9 +322,8 @@ class LayerEntry(ModelBase):
     )
     name_by_key: dict[str, str] = Field(
         default_factory=dict,
-        description="The written name per abundance key, or per qualifier=value pair, of the "
-        "resolved layer, as Perseus names MaxLFQ values (aggregation=maxlfq) LFQ intensity; "
-        "the first label the layer matches wins, and a layer matching none keeps name.",
+        description="The written name per abundance key of the resolved layer, as Perseus names "
+        "iBAQ values (ibaq) iBAQ; a layer whose key has no name keeps name.",
     )
     transform: Literal["log2"] | None = Field(
         default=None,
