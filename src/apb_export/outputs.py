@@ -1,4 +1,4 @@
-"""Select the target serializer once; APB2 continues to own HDF5 persistence."""
+"""Select the target serializer once; APB2 continues to own HDF5 and Parquet persistence."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class MatrixOutput:
         return next(group for group in parsed.observation_groups() if first_level in group.levels)
 
     def write(self, exported: ParsedLevels, output: Path) -> None:
-        """Delegate HDF5 and its sidecar to APB2."""
+        """Delegate HDF5 or APB2's Parquet result, and the sidecar, to APB2."""
         write_parsed_levels(exported, output, var_name_prefix=False)
 
 
@@ -77,6 +77,7 @@ class H5adPerLevel:
 
 _OUTPUTS: dict[str, OutputFormat] = {
     ".h5ad": MatrixOutput(one_level=True),
+    ".parquet": MatrixOutput(one_level=True),
     ".h5mu": MatrixOutput(one_level=False),
     ".h5ads": H5adPerLevel(),
     ".csv": LongTableOutput(),

@@ -62,6 +62,11 @@ class Exporter:
         suffix ``.qpx`` or ``.h5ads``."""
         return self._compiled.extension
 
+    @property
+    def extensions(self) -> tuple[str, ...]:
+        """Every suffix the target writes; the first is :attr:`extension`."""
+        return self._compiled.extensions
+
     def export(self, parsed: ParsedLevels) -> ParsedLevels:
         """Build the target's export from an APB2 result.
 

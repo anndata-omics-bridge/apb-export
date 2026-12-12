@@ -111,8 +111,8 @@ def _exported(
 ) -> ParsedLevels | None:
     """Convert, annotate, FASTA-check and export; ``None`` after logging why not."""
     exporter = Exporter(target, abundance)
-    if output.suffix != exporter.extension:
-        logger.error(f"{target} opens {exporter.extension} files, not {output}")
+    if output.suffix not in exporter.extensions:
+        logger.error(f"{target} opens {' or '.join(exporter.extensions)} files, not {output}")
         return None
     if output.exists():
         logger.error(f"refusing to overwrite {output}")
@@ -233,7 +233,10 @@ def msmu(
 @app.command
 def prolfqua(
     data: Data,
-    output: Annotated[Path, Parameter(help="New .h5ad file for LFQData_from_anndata")],
+    output: Annotated[
+        Path,
+        Parameter(help="New .h5ad file for LFQData_from_anndata, or .parquet directory (APB2's)"),
+    ],
     /,
     *,
     params: Params = (),
@@ -248,6 +251,40 @@ def prolfqua(
         "prolfqua",
         _exported(
             "prolfqua",
+            data,
+            output,
+            params=params,
+            software=software,
+            abundance=abundance,
+            annotation=annotation,
+            strict=strict,
+            fasta=fasta,
+        ),
+        output,
+    )
+
+
+@app.command
+def prolfqua_protein(
+    data: Data,
+    output: Annotated[
+        Path,
+        Parameter(help="New .h5ad file for LFQData_from_anndata, or .parquet directory (APB2's)"),
+    ],
+    /,
+    *,
+    params: Params = (),
+    software: Software = None,
+    abundance: Abundance = None,
+    annotation: SampleAnnotation = None,
+    strict: Strict = False,
+    fasta: Fasta = (),
+) -> int:
+    """APB2's protein level for prolfquapp; the annotation's columns become its factors."""
+    return _write(
+        "prolfqua-protein",
+        _exported(
+            "prolfqua-protein",
             data,
             output,
             params=params,

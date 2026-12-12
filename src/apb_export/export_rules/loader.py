@@ -22,7 +22,7 @@ from apb_export.export_rules.schema import (
 _DOCUMENTS = resources.files("apb_export.export_rules").joinpath("documents")
 _RULES_FILE = "rules.json"
 
-_ONE_LEVEL = (".h5ad", ".csv", ".txt")
+_ONE_LEVEL = (".h5ad", ".parquet", ".csv", ".txt")
 """Outputs that hold one level, the first of the table's levels that a result holds."""
 
 PLUGIN_GROUP = "apb_export.targets"
@@ -38,7 +38,7 @@ class EffectiveRule:
         target_name: The tool the export is read by.
         target_version_pattern: Target releases the rule was checked against.
         file_version: The rule file's own version.
-        output: What the table writes.
+        outputs: What the table writes; the first is its default.
         level: The APB2 level it reads.
         rule: The level's validated declarations.
         dataset_uns: The table's own uns entries, for the whole container.
@@ -49,7 +49,7 @@ class EffectiveRule:
     target_name: str
     target_version_pattern: str
     file_version: str
-    output: Output
+    outputs: tuple[Output, ...]
     level: str
     rule: LevelRule
     dataset_uns: tuple[ColumnEntry, ...] = ()
@@ -117,7 +117,7 @@ def effective_rules(document: ExportRuleDocument, name: str) -> tuple[EffectiveR
     for table in document.tables:
         for level, block in table.levels.items():
             rule = LevelRule.model_validate(_merge(table.base, block))
-            if table.output == ".h5mu" and rule.modality is None:
+            if ".h5mu" in table.outputs and rule.modality is None:
                 raise ValueError(f"{name}: level {level!r} writes .h5mu but names no modality")
             rules.append(
                 EffectiveRule(
@@ -125,7 +125,7 @@ def effective_rules(document: ExportRuleDocument, name: str) -> tuple[EffectiveR
                     target_name=document.target_name,
                     target_version_pattern=document.target_version_pattern,
                     file_version=document.file_version,
-                    output=table.output,
+                    outputs=table.outputs,
                     level=level,
                     rule=rule,
                     dataset_uns=tuple(table.uns),
@@ -133,7 +133,9 @@ def effective_rules(document: ExportRuleDocument, name: str) -> tuple[EffectiveR
                 )
             )
         unnamed = [rule.level for rule in rules[:-1] if rule.rule.software is None]
-        one_level = [table.output] if table.output in _ONE_LEVEL else []
+        one_level = [output for output in table.outputs if output in _ONE_LEVEL]
+        if one_level and len(one_level) != len(table.outputs):
+            raise ValueError(f"{name}: outputs {list(table.outputs)} mix one level and several")
         if one_level and unnamed:
             raise ValueError(
                 f"{name}: {one_level[0]} levels {unnamed} precede another but name no software"

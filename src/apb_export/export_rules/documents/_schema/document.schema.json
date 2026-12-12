@@ -731,7 +731,8 @@
         ".h5ads",
         ".csv",
         ".txt",
-        ".qpx"
+        ".qpx",
+        ".parquet"
       ],
       "type": "string"
     },
@@ -1096,7 +1097,19 @@
       "description": "One output and the levels it reads; each level's block merges into ``base``: its entries\nreplace the base's of the same name, and the others are added.",
       "properties": {
         "output": {
-          "$ref": "#/$defs/Output"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Output"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/Output"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "The suffix the table writes, or the suffixes; the first is its default.",
+          "title": "Output"
         },
         "base": {
           "additionalProperties": {

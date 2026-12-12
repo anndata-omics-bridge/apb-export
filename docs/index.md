@@ -18,7 +18,8 @@ Try it online:
 | [msmu](https://github.com/bertis-informatics/msmu) | `.h5mu` | peptidoform_ion | `msmu.read_h5mu` |
 | MSstats | `.csv` | peptidoform_ion | `MSstats::dataProcess` |
 | Perseus | `.txt` | protein | Perseus, or `perseuspy.pd.read_perseus` |
-| prolfqua | `.h5ad` | peptidoform_ion, or peptide for MaxQuant | prolfquapp's `LFQData_from_anndata` |
+| prolfqua | `.h5ad` or `.parquet` | peptidoform_ion, or peptide for MaxQuant | prolfquapp's `LFQData_from_anndata` |
+| prolfqua, proteins | `.h5ad` or `.parquet` | protein | prolfquapp's `LFQData_from_anndata` |
 | ProteoPy | `.h5ad` | protein | ProteoPy |
 | ProteoPy, ions | `.h5ad` | peptidoform_ion | ProteoPy |
 | [exploreDE](https://github.com/fgcz/exploreDE) | `.h5ads` directory, one `.h5ad` per level | protein, peptide, peptidoform_ion, those present | `exploreDE::exploreDE()` on each file |

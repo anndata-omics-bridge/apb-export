@@ -1,0 +1,117 @@
+{
+  "schema_version": "0.6",
+  "file_version": "1",
+  "target_name": "prolfquapp",
+  "target_version_pattern": "^2\\.11\\.",
+  "tables": [
+    {
+      "output": [".h5ad", ".parquet"],
+      "levels": {
+        "protein": {
+          "axis": {"obs_key": "sampleName", "var_key": "feature_id"},
+          "measurements": {
+            "primary_layer": "intensity",
+            "layers": [
+              {
+                "name": "intensity",
+                "source": {"catalog": "abundance_alpha", "layers": "intensity"},
+                "fallback": [{"measurements": "primary_layer"}]
+              },
+              {
+                "name": "qValue",
+                "source": {"catalog": "confidence_alpha", "var": "q_value"},
+                "required": false
+              }
+            ]
+          },
+          "columns": {
+            "obs": [
+              {"name": "sampleName", "source": {"axis": "obs_key"}},
+              {"name": "raw.file", "source": {"axis": "obs_key"}},
+              {"name": "annotations", "how": "all_values"}
+            ],
+            "var": [
+              {
+                "name": "feature_id",
+                "source": {"catalog": "apb_alpha", "var": "protein_assignment"}
+              },
+              {
+                "name": "protein_Id",
+                "source": {"catalog": "apb_alpha", "var": "protein_assignment"}
+              },
+              {"name": "IDcolumn", "source": {"catalog": "apb_alpha", "var": "protein_assignment"}},
+              {
+                "name": "description",
+                "source": {"catalog": "fasta_proteins_alpha", "var": "fasta_descriptions"},
+                "fallback": [{"catalog": "apb_alpha", "var": "protein_assignment"}]
+              },
+              {
+                "name": "gene_name",
+                "source": {"catalog": "fasta_proteins_alpha", "var": "fasta_gene_names"},
+                "required": false
+              },
+              {
+                "name": "nr_children",
+                "source": {"catalog": "evidence_alpha", "var": "peptide_count"},
+                "type": "integer",
+                "required": false
+              },
+              {
+                "name": "decoy",
+                "source": {"catalog": "apb_alpha", "var": "decoy"},
+                "type": "boolean",
+                "required": false
+              },
+              {"name": "contaminant", "how": "contaminant", "type": "boolean", "required": false}
+            ]
+          },
+          "uns": [
+            {"name": "X_layer_name", "how": "constant", "value": "intensity"},
+            {"name": "prolfquapp.artifact_type", "how": "constant", "value": "lfqdata"},
+            {"name": "prolfquapp.schema_version", "how": "constant", "value": "1.0.0"},
+            {
+              "name": "prolfquapp.source_software",
+              "source": {"rule": "software_name"},
+              "required": false,
+              "fill_value": "unknown"
+            },
+            {
+              "name": "prolfquapp.protein_annotation",
+              "how": "constant",
+              "value": {
+                "pID": "protein_Id",
+                "full_id": "protein_Id",
+                "description": "description",
+                "cleaned_ids": "IDcolumn",
+                "exp_nr_children": "nrPeptides",
+                "pattern_contaminants": "^zz|^CON|Cont_",
+                "pattern_decoys": "^REV_|^rev"
+              }
+            },
+            {"name": "prolfquapp.layer_names", "how": "constant", "value": ["intensity", "qValue"]},
+            {
+              "name": "prolfquapp.analysis_configuration",
+              "how": "constant",
+              "value": {
+                "sep": "~",
+                "file_name": "raw.file",
+                "sample_name": "sampleName",
+                "isotope_label": "isotopeLabel",
+                "ident_q_value": "qValue",
+                "nr_children": "nr_children",
+                "work_intensity": ["intensity"],
+                "is_response_transformed": false,
+                "factor_depth": 1,
+                "hierarchy": {"protein_Id": ["protein_Id"]},
+                "hierarchy_keys": ["protein_Id"],
+                "hierarchy_depth": 1,
+                "min_peptides_protein": 2
+              }
+            },
+            {"name": "prolfquapp.analysis_configuration.factors", "how": "annotation_map"}
+          ]
+        }
+      }
+    }
+  ]
+}

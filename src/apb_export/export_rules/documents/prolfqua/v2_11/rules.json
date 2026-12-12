@@ -5,7 +5,7 @@
   "target_version_pattern": "^2\\.11\\.",
   "tables": [
     {
-      "output": ".h5ad",
+      "output": [".h5ad", ".parquet"],
       "base": {
         "axis": {"obs_key": "sampleName", "var_key": "feature_id"},
         "measurements": {

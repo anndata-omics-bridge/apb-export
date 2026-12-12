@@ -517,12 +517,18 @@ class CompiledExport:
         if not rules:
             raise ValueError("an export rule needs at least one level")
         self.rules = tuple(rules)
-        self.output = rules[0].output
+        self.outputs = rules[0].outputs
         self._format = output_for(self.extension)
 
     def write(self, exported: ParsedLevels, output: Path) -> None:
-        """Write the already exported levels through the selected output format."""
-        self._format.write(exported, output)
+        """Write the already exported levels in the format the output's suffix names.
+
+        Raises:
+            ValueError: The target writes no file of that suffix.
+        """
+        if output.suffix not in self.outputs:
+            raise ValueError(f"the target writes {' or '.join(self.outputs)}, not {output.name}")
+        output_for(output.suffix).write(exported, output)
 
     @property
     def levels(self) -> tuple[str, ...]:
@@ -549,8 +555,14 @@ class CompiledExport:
 
     @property
     def extension(self) -> str:
-        """The target's file suffix: ``.h5ad``, ``.h5mu``, ``.csv``, ``.txt``, or ``.qpx``."""
-        return self.output
+        """The target's default file suffix, the first it declares: ``.h5ad``, ``.h5mu``, ``.csv``,
+        ``.txt``, or ``.qpx``."""
+        return self.outputs[0]
+
+    @property
+    def extensions(self) -> tuple[str, ...]:
+        """Every suffix the target writes; the first is :attr:`extension`."""
+        return self.outputs
 
     def export(
         self, parsed: ParsedLevels, abundance: Mapping[str, str] | None = None

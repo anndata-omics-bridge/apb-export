@@ -429,6 +429,67 @@ def test_prolfquapp_reads_maxquant_evidence_alone_from_its_ion_level(tmp_path: P
     assert "pg_qValue_experiment" not in adata.layers
 
 
+def test_prolfquapp_parquet_holds_the_h5ads_matrix_axes_and_configuration(
+    diann: DiannInput, tmp_path: Path
+) -> None:
+    exporter = Exporter("prolfqua")
+    exported = exporter.export(_annotated(_parsed(diann)))
+    exporter.write(exported, tmp_path / "prolfqua.h5ad")
+    exporter.write(exported, tmp_path / "prolfqua.parquet")
+    adata = ad.read_h5ad(tmp_path / "prolfqua.h5ad")
+    (level,) = read_parsed_levels(tmp_path / "prolfqua.parquet").levels.values()
+
+    assert level.primary_layer_name == "intensity", "X keeps its name in APB2's Parquet result"
+    assert list(level.obs.frame["sampleName"]) == list(adata.obs_names)
+    assert list(level.var.frame["feature_id"]) == list(adata.var_names)
+    np.testing.assert_allclose(
+        level.layers["intensity"].wide().to_numpy().T, np.asarray(adata.X, dtype=float)
+    )
+    prolfquapp = level.export_uns["prolfquapp"]
+    assert isinstance(prolfquapp, dict)
+    stored = prolfquapp["analysis_configuration"]
+    assert isinstance(stored, dict)
+    written = adata.uns["prolfquapp"]["analysis_configuration"]
+    assert stored["hierarchy_keys"] == list(written["hierarchy_keys"])
+    assert stored["factors"] == {"condition": "condition"}
+
+
+def _maxquant_protein(maxquant: MaxQuantInput, abundance: str | None = None) -> ad.AnnData:
+    """The prolfqua-protein export of a MaxQuant folder's protein groups."""
+    parsed = _maxquant_levels(maxquant, "prolfqua-protein")
+    return _anndata(_written("prolfqua-protein", parsed, maxquant.folder.parent, abundance))
+
+
+def test_prolfquapp_protein_reads_maxquant_protein_groups(tmp_path: Path) -> None:
+    adata = _maxquant_protein(write_maxquant(tmp_path, lfq=True))
+    var = _frame(adata.var)
+    config = adata.uns["prolfquapp"]["analysis_configuration"]
+    groups = [group for group, _ in GROUPS]
+
+    assert level_part(adata)["export"]["provenance"]["source_level"] == "protein"
+    assert sorted(var["protein_Id"]) == sorted(groups)
+    assert dict(zip(var["protein_Id"], var["nr_children"], strict=True)) == {
+        group: len(members) for group, members in GROUPS
+    }, "nr_children is MaxQuant's Peptides"
+    assert list(config["hierarchy_keys"]) == ["protein_Id"]
+    assert list(adata.obs_names) == list(EXPERIMENTS)
+    intensity = [[5000.0 * (experiment + 1)] * len(groups) for experiment in range(4)]
+    np.testing.assert_allclose(np.asarray(adata.X), intensity, err_msg="Intensity by default")
+    q_values = [0.001 * (groups.index(group) + 1) for group in var["protein_Id"]]
+    np.testing.assert_allclose(
+        np.asarray(adata.layers["qValue"]),
+        [q_values] * len(EXPERIMENTS),
+        err_msg="each group's experiment-wide Q-value in every run",
+    )
+
+
+def test_prolfquapp_protein_takes_maxlfq_on_request(tmp_path: Path) -> None:
+    adata = _maxquant_protein(write_maxquant(tmp_path, lfq=True), abundance="LFQ_intensity")
+
+    lfq = [[2500.0 * (experiment + 1)] * len(GROUPS) for experiment in range(len(EXPERIMENTS))]
+    np.testing.assert_allclose(np.asarray(adata.X), lfq)
+
+
 @pytest.mark.parametrize(("target", "protein"), [("prolfqua", "protein_Id")])
 def test_precursors_without_a_protein_are_left_out(
     tmp_path: Path, target: str, protein: str
@@ -749,6 +810,7 @@ def test_the_api_names_each_targets_levels_and_file() -> None:
         "msstats": (("peptidoform_ion",), ".csv"),
         "perseus": (("protein",), ".txt"),
         "prolfqua": (("peptide", "peptidoform_ion", "protein"), ".h5ad"),
+        "prolfqua-protein": (("protein",), ".h5ad"),
         "proteopy": (("protein", "peptidoform_ion"), ".h5ads"),
         "qfeatures": (("peptidoform_ion", "peptide", "protein"), ".h5mu"),
         "qpx": (("peptidoform_ion", "protein"), ".qpx"),

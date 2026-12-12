@@ -191,7 +191,7 @@ PEPTIDE_COLUMNS = (
     "Mod. peptide IDs",
     "Evidence IDs",
 )
-GROUP_COLUMNS = ("Protein IDs", "Q-value", "id", "Peptide IDs", "Evidence IDs")
+GROUP_COLUMNS = ("Protein IDs", "Q-value", "id", "Peptide IDs", "Evidence IDs", "Peptides")
 
 
 @dataclass(frozen=True, slots=True)
@@ -271,6 +271,7 @@ def write_maxquant(
                 *(2500.0 * (experiment + 1) for experiment in experiments if lfq),
                 *(1250.0 * (experiment + 1) for experiment in experiments if ibaq),
                 *(index, ";".join(map(str, members)), ";".join(map(str, members))),
+                len(members),
             ]
             for index, (group, members) in enumerate(GROUPS)
         ]

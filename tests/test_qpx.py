@@ -138,7 +138,7 @@ def test_refuses_overwrite_and_wrong_suffix(parsed: ParsedLevels, tmp_path: Path
     with pytest.raises(FileExistsError, match="refusing to overwrite"):
         exporter.write(exported, output)
     assert (output / "keep").read_text() == "preserve"
-    with pytest.raises(ValueError, match=r"\.qpx directory"):
+    with pytest.raises(ValueError, match=r"writes \.qpx, not wrong\.parquet"):
         exporter.write(exported, tmp_path / "wrong.parquet")
 
 

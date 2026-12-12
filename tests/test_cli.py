@@ -294,6 +294,17 @@ def test_every_target_writes_its_manifest(target: str, diann: DiannInput, tmp_pa
     )
 
 
+def test_prolfqua_writes_apb2s_parquet_result(diann: DiannInput, tmp_path: Path) -> None:
+    output = tmp_path / "out.parquet"
+
+    assert _run("prolfqua", str(diann.report), str(output), "--params", str(diann.log)) == 0
+    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["format"] == "apb2-parsed-levels-parquet"
+    level = manifest["levels"]["peptidoform_ion"]
+    assert level["primary_layer"] == "intensity"
+    assert level["export_uns"]["prolfquapp"]["artifact_type"] == "lfqdata"
+
+
 def test_a_target_refuses_the_other_file_type(diann: DiannInput, tmp_path: Path) -> None:
     wrong = str(tmp_path / "out.h5mu")
 

@@ -430,10 +430,11 @@ class LevelRule(ModelBase):
         return self
 
 
-type Output = Literal[".h5mu", ".h5ad", ".h5ads", ".csv", ".txt", ".qpx"]
+type Output = Literal[".h5mu", ".h5ad", ".h5ads", ".csv", ".txt", ".qpx", ".parquet"]
 """What one table writes, like apb2's ``input``: APB2's samples-by-features matrices.
 
 ``.h5ad`` holds one level: the first listed that the result's software and levels allow.
+``.parquet`` holds that level as APB2's Parquet result, a directory.
 ``.h5mu`` holds one modality per level; ``.h5ads`` is a directory of one ``.h5ad`` per level,
 named by its modality. ``.csv`` holds one level as a long table and ``.txt`` one as a Perseus
 table, each chosen as for ``.h5ad``.
@@ -456,7 +457,9 @@ class Table(ModelBase):
     """One output and the levels it reads; each level's block merges into ``base``: its entries
     replace the base's of the same name, and the others are added."""
 
-    output: Output
+    output: Output | list[Output] = Field(
+        description="The suffix the table writes, or the suffixes; the first is its default."
+    )
     base: dict[str, JsonValue] = Field(default_factory=dict)
     levels: dict[str, dict[str, JsonValue]] = Field(min_length=1)
     uns: list[ColumnEntry] = Field(
@@ -469,12 +472,19 @@ class Table(ModelBase):
     @model_validator(mode="after")
     def _dataset_entries(self) -> Self:
         _unique("uns", self.uns)
-        if self.feature_links and self.output != ".h5mu":
+        if not self.outputs or len(set(self.outputs)) != len(self.outputs):
+            raise ValueError(f"output lists each suffix once: {self.output}")
+        if self.feature_links and self.outputs != (".h5mu",):
             raise ValueError("feature_links relate the modalities of an .h5mu output")
         names = [link.name for link in self.feature_links]
         if len(names) != len(set(names)):
             raise ValueError("feature_links names must be unique: each is one relation")
         return self
+
+    @property
+    def outputs(self) -> tuple[Output, ...]:
+        """Every suffix the table writes; the first is its default."""
+        return (self.output,) if isinstance(self.output, str) else tuple(self.output)
 
 
 class ExportRuleDocument(ModelBase):

@@ -37,7 +37,8 @@ HDF5 target files are written by APB2's `write_parsed_levels`, `.apb.json` sidec
 | msmu | [v0_4](https://github.com/anndata-omics-bridge/apb-export/blob/main/src/apb_export/export_rules/documents/msmu/v0_4/rules.json) | `.h5mu` | peptidoform_ion | `psm` modality, precursors by runs, experimental |
 | MSstats | [v4_20](https://github.com/anndata-omics-bridge/apb-export/blob/main/src/apb_export/export_rules/documents/msstats/v4_20/rules.json) | `.csv` | peptidoform_ion | long table, one row per precursor and run, MSstats' column names |
 | Perseus | [v2](https://github.com/anndata-omics-bridge/apb-export/blob/main/src/apb_export/export_rules/documents/perseus/v2/rules.json) | `.txt` | protein | wide, proteinGroups.txt's names, `#!{Type}` and `#!{C:…}` header rows |
-| prolfquapp | [v2_11](https://github.com/anndata-omics-bridge/apb-export/blob/main/src/apb_export/export_rules/documents/prolfqua/v2_11/rules.json) | `.h5ad` | peptidoform_ion, or peptide for MaxQuant; reads protein | wide; `uns["prolfquapp"]` for `LFQData_from_anndata` |
+| prolfquapp | [v2_11](https://github.com/anndata-omics-bridge/apb-export/blob/main/src/apb_export/export_rules/documents/prolfqua/v2_11/rules.json) | `.h5ad` or `.parquet` | peptidoform_ion, or peptide for MaxQuant; reads protein | wide; `uns["prolfquapp"]` for `LFQData_from_anndata` |
+| prolfquapp, proteins | [v2_11](https://github.com/anndata-omics-bridge/apb-export/blob/main/src/apb_export/export_rules/documents/prolfqua-protein/v2_11/rules.json) | `.h5ad` or `.parquet` | protein | wide; `uns["prolfquapp"]` with the hierarchy `protein_Id` |
 | ProteoPy | [v0_1](https://github.com/anndata-omics-bridge/apb-export/blob/main/src/apb_export/export_rules/documents/proteopy/v0_1/rules.json) | `.h5ads` directory | protein, peptidoform_ion, those present | one wide `.h5ad` per level: `protein.h5ad` with `sample_id` and `protein_id`; `peptide.h5ad` with `sample_id`, `peptide_id` (the ion's ProForma) and `protein_id` |
 | exploreDE | [v1_0](https://github.com/anndata-omics-bridge/apb-export/blob/main/src/apb_export/export_rules/documents/explorede/v1_0/rules.json) | `.h5ads` directory | protein, peptide, peptidoform_ion, those present | `exploreDE/1.0` without differential expression, one file per level the result holds: `protein.h5ad`, `peptide.h5ad`, `precursor.h5ad`; log2 `intensities` with vendor zeros missing, linear `intensities_raw`, X a copy of `intensities`; SDRF `factor value[…]` and prolfquapp `group`/`bait` columns become `factor_<name>` with sorted categories, other annotation columns pass unprefixed; `feature_id` is the protein group, or `<protein>_<peptide>` and `<protein>_<ProForma ion>`; `label_gene_symbol` is the leading protein's FASTA gene name, else its entry name or accession, with the peptide or precursor appended; `uns` holds exploreDE's identity keys and empty `de`, `enrichment` and `enrichment_support` |
 | AlphaPeptTools | [v0_4](https://github.com/anndata-omics-bridge/apb-export/blob/main/src/apb_export/export_rules/documents/alphapepttools/v0_4/rules.json) | `.h5mu` | peptidoform_ion, peptide, protein | one wide modality per level, linked by id columns |
@@ -118,6 +119,15 @@ Perseus: Generic matrix upload, or read with `perseuspy.pd.read_perseus("perseus
 - Features without a protein: left out and counted in the export record
 - With `--fasta`: the leading protein's `fasta.id`, `description`, `IDcolumn`, `gene_name`, `protein_length` and `nr_tryptic_peptides`, as prolfquapp's FASTA annotation writes them
 - Without a FASTA: `fasta.id`, `description` and `IDcolumn` repeat `protein_Id`
+- `.parquet`: the same level as APB2's Parquet result, a directory with `manifest.json`, `obs`, `var` and one file per layer; `uns["prolfquapp"]` is the level's `export_uns`
+
+## prolfquapp, proteins
+
+- The `prolfqua-protein` target: APB2's protein level, for protein tables such as MaxQuant's proteinGroups.txt; `.h5ad` or `.parquet`, as for prolfquapp
+- Intensity (`X`): as for prolfquapp; `--abundance LFQ_intensity` takes MaxQuant's MaxLFQ
+- `qValue`: the protein group's experiment-wide q-value, the same in every run
+- `nr_children`: the group's peptide count (`evidence_alpha` `peptide_count`, MaxQuant's `Peptides`), where the vendor reports one
+- `description` and `gene_name`: apb-fasta's protein annotation where present; otherwise `description` repeats `protein_Id`
 
 ## ProteoPy and AlphaPeptTools
 
