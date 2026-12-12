@@ -465,6 +465,21 @@ def test_alphapepttools_levels_link_by_their_ids(diann: DiannInput, tmp_path: Pa
     assert set(precursor_var["proteins"]) <= set(proteins.var_names), "every precursor links"
 
 
+def test_alphapepttools_names_precursor_fields_as_alphabase_does(tmp_path: Path) -> None:
+    """apb-catalog's alphapepttools set names DIA-NN's fields with alphabase's PsmDfCols names:
+    the run q-value and RT per run, the global and library q-values once per precursor."""
+    parsed = _parsed(write_diann(tmp_path, library_q=0.01))
+    precursors = _anndata(_written("alphapepttools", parsed, tmp_path)["precursors"])
+    var = _frame(precursors.var)
+
+    assert {"modified_sequence", "uniprot_ids", "decoy"} <= set(var.columns)
+    assert set(var["charge"]) == {2, 3}
+    assert {"rt", "fdr"} <= set(precursors.layers.keys())
+    assert "AAC[UNIMOD:4]LLK" in set(var["modified_sequence"]), "ProForma, not DIA-NN's notation"
+    library, experiment = var["fdr1_search2"].to_numpy(), var["fdr1_search1"].to_numpy()
+    assert library == pytest.approx(5 * experiment), "Lib.Q.Value and Global.Q.Value, apart"
+
+
 def _maxquant_levels(maxquant: MaxQuantInput, target: str) -> ParsedLevels:
     levels = Exporter(target).levels
     compiler = ParseRuleCompiler.detect(maxquant.folder, maxquant.params, requested_levels=levels)

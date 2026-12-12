@@ -125,6 +125,7 @@ Perseus: Generic matrix upload, or read with `perseuspy.pd.read_perseus("perseus
 - ProteoPy with `--fasta`: apb-fasta annotates the protein groups and adds `in_fasta`, `gene_id`, `description` and `fasta_organisms`
 - ProteoPy's `peptide.h5ad`: ProteoPy's peptide data, keyed on the ion as ProteoPy's own DIA-NN reader is at `aggr_level="Precursor.Id"`; `protein_id` is the one accession of the ion's `fasta_accessions` column, and an ion naming several proteins is left out and counted in the export's provenance, as that reader leaves it out. apb-export rolls nothing up; ProteoPy's own functions roll ions up to peptides or proteins. With `--fasta`, apb-fasta annotates the ion level by the same column and adds the same four columns
 - AlphaPeptTools: peptidoform_ion and peptide modalities carry `contaminant`; with `--fasta` also `in_fasta`, `fasta_proteins` and `fasta_organisms`
+- AlphaPeptTools precursors: columns and layers under alphabase's `PsmDfCols` names from apb-catalog's `alphapepttools` set, where the tool reports the field: var `modified_sequence` (ProForma), `charge`, `mods`, `mod_sites`, `uniprot_ids`, `decoy`, `rt`, `fdr1_search1`, `fdr1_search2`; layers `rt`, `rt_start`, `rt_stop`, `fdr`. alphapepttools reads var columns with `var_columns`
 - AlphaPeptTools on MaxQuant: runs named by raw file; with fractions, several raw files per experiment, only precursors are written and the export record lists the other levels as skipped
 - Neither tool reads these FASTA columns; they are kept for inspection
 
@@ -173,7 +174,7 @@ toy = "toy_plugin.export_rule"
 
 - `q_value`: library q-value (var) when it holds a nonzero value, else experiment-wide (var), else per run; the first two repeat in every run; the order msmu's DIA-NN reader uses
 - `PEP`: the vendor's posterior error probability
-- Lookup: apb-catalog's `confidence` and `proteobench_entrapment` catalogues
+- Lookup: apb-catalog's `confidence` catalogue
 - Not reported: no `q_value` column, so msmu's filter cannot act on an invented value; `PEP` is NaN, because msmu's `to_peptide` requires the column
 - Unreviewed rule: apb-catalog answers "unknown" and the command stops; unknown is not missing
 

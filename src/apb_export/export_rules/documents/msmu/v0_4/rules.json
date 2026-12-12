@@ -31,16 +31,12 @@
               {
                 "name": "q_value",
                 "source": {
-                  "catalog": "proteobench_entrapment_alpha",
+                  "catalog": "confidence_alpha",
                   "var": "library_q_value",
                   "accept": "nonzero"
                 },
                 "fallback": [
-                  {
-                    "catalog": "proteobench_entrapment_alpha",
-                    "var": "q_value",
-                    "accept": "nonzero"
-                  },
+                  {"catalog": "confidence_alpha", "var": "q_value", "accept": "nonzero"},
                   {"catalog": "confidence_alpha", "layers": "q_value"}
                 ],
                 "width": 32,

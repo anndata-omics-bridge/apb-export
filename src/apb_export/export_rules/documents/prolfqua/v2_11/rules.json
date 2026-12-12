@@ -19,7 +19,7 @@
             {
               "name": "qValue",
               "source": {"catalog": "confidence_alpha", "layers": "q_value"},
-              "fallback": [{"catalog": "proteobench_entrapment_alpha", "var": "q_value"}],
+              "fallback": [{"catalog": "confidence_alpha", "var": "q_value"}],
               "required": false
             },
             {

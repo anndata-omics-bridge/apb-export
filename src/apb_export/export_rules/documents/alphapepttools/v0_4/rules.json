@@ -22,19 +22,93 @@
         "peptidoform_ion": {
           "modality": "precursors",
           "axis": {"obs_key": "raw_name", "var_key": "precursor_id"},
+          "measurements": {
+            "layers": [
+              {
+                "name": "rt",
+                "source": {"catalog": "alphapepttools", "layers": "rt"},
+                "required": false
+              },
+              {
+                "name": "rt_start",
+                "source": {"catalog": "alphapepttools", "layers": "rt_start"},
+                "required": false
+              },
+              {
+                "name": "rt_stop",
+                "source": {"catalog": "alphapepttools", "layers": "rt_stop"},
+                "required": false
+              },
+              {
+                "name": "fdr",
+                "source": {"catalog": "alphapepttools", "layers": "fdr"},
+                "required": false
+              }
+            ]
+          },
           "columns": {
             "var": [
               {
                 "name": "precursor_id",
-                "source": {"catalog": "apb_alpha", "var": "peptidoform_ion"}
+                "source": {"catalog": "alphapepttools", "var": "precursor_id"}
               },
-              {"name": "sequence", "source": {"catalog": "apb_alpha", "var": "peptide"}},
+              {"name": "sequence", "source": {"catalog": "alphapepttools", "var": "sequence"}},
+              {
+                "name": "modified_sequence",
+                "source": {"catalog": "alphapepttools", "var": "modified_sequence"},
+                "required": false
+              },
+              {
+                "name": "charge",
+                "source": {"catalog": "alphapepttools", "var": "charge"},
+                "type": "integer",
+                "required": false
+              },
+              {
+                "name": "mods",
+                "source": {"catalog": "alphapepttools", "var": "mods"},
+                "required": false
+              },
+              {
+                "name": "mod_sites",
+                "source": {"catalog": "alphapepttools", "var": "mod_sites"},
+                "required": false
+              },
               {
                 "name": "proteins",
-                "source": {"catalog": "apb_alpha", "var": "protein_assignment"},
-                "fallback": [{"catalog": "apb_alpha", "var": "fasta_accessions"}]
+                "source": {"catalog": "alphapepttools", "var": "proteins"},
+                "fallback": [{"catalog": "alphapepttools", "var": "uniprot_ids"}]
+              },
+              {
+                "name": "uniprot_ids",
+                "source": {"catalog": "alphapepttools", "var": "uniprot_ids"},
+                "required": false
+              },
+              {
+                "name": "decoy",
+                "source": {"catalog": "alphapepttools", "var": "decoy"},
+                "type": "boolean",
+                "required": false
               },
               {"name": "contaminant", "how": "contaminant", "type": "boolean"},
+              {
+                "name": "rt",
+                "source": {"catalog": "alphapepttools", "var": "rt"},
+                "type": "number",
+                "required": false
+              },
+              {
+                "name": "fdr1_search1",
+                "source": {"catalog": "alphapepttools", "var": "fdr1_search1"},
+                "type": "number",
+                "required": false
+              },
+              {
+                "name": "fdr1_search2",
+                "source": {"catalog": "alphapepttools", "var": "fdr1_search2"},
+                "type": "number",
+                "required": false
+              },
               {
                 "name": "in_fasta",
                 "source": {"catalog": "fasta_peptides_alpha", "var": "peptide_in_fasta"},
