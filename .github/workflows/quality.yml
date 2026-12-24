@@ -30,12 +30,14 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: anndata-omics-bridge/apb-catalog
+          ref: 2885e5f7f475bf286d32178b3f903aba2d26ec5d  # Cyclopts 5
           path: apb-catalog
 
       - name: Check out APB FASTA
         uses: actions/checkout@v6
         with:
           repository: anndata-omics-bridge/apb-fasta
+          ref: 2fb69208e5664de935fe9cf3d4bfb20f35ae17c4  # Cyclopts 5
           path: apb-fasta
 
       - name: Check out protein-fasta
